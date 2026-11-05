@@ -387,7 +387,9 @@ const ChronicCare = (props) => {
   };
 
   const getPatientCurrentTBStatus = () => {
-    if (!patientObj?.personUuid) {
+    const personUuid = patientObj?.uuid || patientObj?.personUuid;
+
+    if (!personUuid) {
       setTbTreatmentCompleted(false);
       return;
     }
@@ -395,7 +397,7 @@ const ChronicCare = (props) => {
     axios
       .get(`${baseUrl}observation/tb-completion-date`, {
         params: {
-          personUuid: patientObj.personUuid,
+          personUuid: personUuid,
         },
         headers: {
           Authorization: `Bearer ${token}`,
