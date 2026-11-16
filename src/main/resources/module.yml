@@ -1,6 +1,6 @@
 basePackage: org.lamisplus.modules.hiv
 name: HivModule
-dependencies: {PatientModule: 2.0.2, TriageModule: 2.0.1, LaboratoryModule: 2.0.3, BiometricModule: 2.0.1}
+dependencies: {PatientModule: 2.2.3, TriageModule: 2.1.0, LaboratoryModule: 2.0.3, BiometricModule: 2.0.1}
 store: true
 menus:
   - icon: fa-solid fa-shield-virus
