@@ -517,7 +517,7 @@ function PatientCard(props) {
                                                         }}
                                                     >
                                                         {viralLoadIsPresent ? (
-                                                            <span>
+                                                            <>
                                                                 {(() => {
                                                                     const rawResult = resultCheck?.result || "";
                                                                     const viralLoadValue = extractViralLoadValue(rawResult);
@@ -529,30 +529,40 @@ function PatientCard(props) {
                                                                     }
 
                                                                     return (
-                                                                        <Badge
-                                                                            style={{
-                                                                                backgroundColor: isSuppressed ? "seagreen" : "red",
-                                                                                fontSize: "14px",
-                                                                                whiteSpace: "normal",
-                                                                                textAlign: "left",
-                                                                                color: "white",
-                                                                                padding: "8px"
-                                                                            }}
-                                                                        >
-                                                                            CURRENT VIRAL LOAD RESULT:{" "}
-                                                                            <strong>{displayText}</strong>
-                                                                            <br />
-                                                                            <span style={{ fontSize: "12px", fontStyle: "italic" }}>
-                                                                                Date: {resultCheck?.dateResultReceived || "Date Result Received Not Available"}
-                                                                            </span>
-                                                                        </Badge>
+                                                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                                            <Badge
+                                                                                style={{
+                                                                                    backgroundColor: isSuppressed ? "seagreen" : "red",
+                                                                                    fontSize: "14px",
+                                                                                    whiteSpace: "normal",
+                                                                                    textAlign: "left",
+                                                                                    color: "white",
+                                                                                    padding: "8px"
+                                                                                }}
+                                                                            >
+                                                                                CURRENT VIRAL LOAD RESULT:{" "}
+                                                                                <strong>{displayText}</strong>
+                                                                            </Badge>
+                                                                            <Badge
+                                                                                style={{
+                                                                                    backgroundColor: "#0B72AA",
+                                                                                    fontSize: "12px",
+                                                                                    whiteSpace: "normal",
+                                                                                    textAlign: "left",
+                                                                                    color: "white",
+                                                                                    padding: "6px"
+                                                                                }}
+                                                                            >
+                                                                                Date Result Received: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                            </Badge>
+                                                                        </div>
                                                                     );
                                                                 })()}
-                                                            </span>
+                                                            </>
                                                         ) : resultCheck !== null &&
                                                             resultCheck.labTestName === "Viral Load" &&
                                                             resultCheck.result !== "" ? (
-                                                            <span>
+                                                            <>
                                                                 {(() => {
                                                                     const rawResult = resultCheck.result;
                                                                     const viralLoadValue = extractViralLoadValue(rawResult);
@@ -564,26 +574,36 @@ function PatientCard(props) {
                                                                     }
 
                                                                     return (
-                                                                        <Badge
-                                                                            style={{
-                                                                                backgroundColor: isSuppressed ? "seagreen" : "red",
-                                                                                fontSize: "14px",
-                                                                                whiteSpace: "normal",
-                                                                                textAlign: "left",
-                                                                                color: "white",
-                                                                                padding: "8px"
-                                                                            }}
-                                                                        >
-                                                                            LATEST VIRAL LOAD RESULT:{" "}
-                                                                            <strong>{displayText}</strong>
-                                                                            <br />
-                                                                            <span style={{ fontSize: "12px", fontStyle: "italic" }}>
-                                                                                Date: {resultCheck?.dateResultReceived || "Date Result Received Not Available"}
-                                                                            </span>
-                                                                        </Badge>
+                                                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                                            <Badge
+                                                                                style={{
+                                                                                    backgroundColor: isSuppressed ? "seagreen" : "red",
+                                                                                    fontSize: "14px",
+                                                                                    whiteSpace: "normal",
+                                                                                    textAlign: "left",
+                                                                                    color: "white",
+                                                                                    padding: "8px"
+                                                                                }}
+                                                                            >
+                                                                                LATEST VIRAL LOAD RESULT:{" "}
+                                                                                <strong>{displayText}</strong>
+                                                                            </Badge>
+                                                                            <Badge
+                                                                                style={{
+                                                                                    backgroundColor: "#0B72AA",
+                                                                                    fontSize: "12px",
+                                                                                    whiteSpace: "normal",
+                                                                                    textAlign: "left",
+                                                                                    color: "white",
+                                                                                    padding: "6px"
+                                                                                }}
+                                                                            >
+                                                                                Date Result Received: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                            </Badge>
+                                                                        </div>
                                                                     );
                                                                 })()}
-                                                            </span>
+                                                            </>
                                                         ) : (
                                                             <span>NO VIRAL LOAD RESULT</span>
                                                         )}
