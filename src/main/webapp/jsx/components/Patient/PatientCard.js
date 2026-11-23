@@ -543,6 +543,10 @@ function PatientCard(props) {
                                                                             >
                                                                                 CURRENT VIRAL LOAD RESULT:{" "}
                                                                                 <strong>{displayText}</strong>
+                                                                                <br />
+                                                                                <span style={{ fontSize: "12px" }}>
+                                                                                    {isSuppressed ? "Suppressed" : "Unsuppressed"}
+                                                                                </span>
                                                                             </Badge>
                                                                             <Badge
                                                                                 style={{
@@ -590,6 +594,10 @@ function PatientCard(props) {
                                                                             >
                                                                                 LATEST VIRAL LOAD RESULT:{" "}
                                                                                 <strong>{displayText}</strong>
+                                                                                <br />
+                                                                                <span style={{ fontSize: "12px" }}>
+                                                                                    {isSuppressed ? "Suppressed" : "Unsuppressed"}
+                                                                                </span>
                                                                             </Badge>
                                                                             <Badge
                                                                                 style={{
