@@ -236,7 +236,8 @@ function PatientCard(props) {
                     setResultCheck({
                         labTestName: mostRecent.labTestName,
                         sampleNumber: mostRecent.sampleNumber,
-                        result: mostRecent.result
+                        result: mostRecent.result,
+                        dateResultReceived: mostRecent.dateResultReceived
                     });
                 } else {
                     setViralLoadIsPresent(false);
@@ -540,6 +541,10 @@ function PatientCard(props) {
                                                                         >
                                                                             CURRENT VIRAL LOAD RESULT:{" "}
                                                                             <strong>{displayText}</strong>
+                                                                            <br />
+                                                                            <span style={{ fontSize: "12px", fontStyle: "italic" }}>
+                                                                                Date: {resultCheck?.dateResultReceived || "Date Result Received Not Available"}
+                                                                            </span>
                                                                         </Badge>
                                                                     );
                                                                 })()}
@@ -571,6 +576,10 @@ function PatientCard(props) {
                                                                         >
                                                                             LATEST VIRAL LOAD RESULT:{" "}
                                                                             <strong>{displayText}</strong>
+                                                                            <br />
+                                                                            <span style={{ fontSize: "12px", fontStyle: "italic" }}>
+                                                                                Date: {resultCheck?.dateResultReceived || "Date Result Received Not Available"}
+                                                                            </span>
                                                                         </Badge>
                                                                     );
                                                                 })()}
