@@ -1057,6 +1057,19 @@ function PatientCard(props) {
               </Modal.Header>
               <Modal.Body>
                 <h4>{showModal.message}</h4>
+                <div style={{
+                  marginTop: "15px",
+                  padding: "10px",
+                  backgroundColor: "#f0f0f0",
+                  borderRadius: "5px",
+                  textAlign: "center"
+                }}>
+                  <strong>Date:</strong> {new Date().toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </div>
               </Modal.Body>
               <Modal.Footer>
                 <Button
