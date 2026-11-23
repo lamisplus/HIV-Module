@@ -529,7 +529,7 @@ function PatientCard(props) {
                                                                     }
 
                                                                     return (
-                                                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                                        <div style={{ display: "flex", flexDirection: "row", gap: "10px", alignItems: "stretch", width: "100%" }}>
                                                                             <Badge
                                                                                 style={{
                                                                                     backgroundColor: isSuppressed ? "seagreen" : "red",
@@ -537,7 +537,8 @@ function PatientCard(props) {
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
                                                                                     color: "white",
-                                                                                    padding: "8px"
+                                                                                    padding: "8px",
+                                                                                    flex: 1
                                                                                 }}
                                                                             >
                                                                                 CURRENT VIRAL LOAD RESULT:{" "}
@@ -546,14 +547,15 @@ function PatientCard(props) {
                                                                             <Badge
                                                                                 style={{
                                                                                     backgroundColor: "#0B72AA",
-                                                                                    fontSize: "12px",
+                                                                                    fontSize: "14px",
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
                                                                                     color: "white",
-                                                                                    padding: "6px"
+                                                                                    padding: "8px",
+                                                                                    flex: 1
                                                                                 }}
                                                                             >
-                                                                                Date Result Received: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                                DATE RESULT RECEIVED: {resultCheck?.dateResultReceived || "Not Available"}
                                                                             </Badge>
                                                                         </div>
                                                                     );
@@ -574,7 +576,7 @@ function PatientCard(props) {
                                                                     }
 
                                                                     return (
-                                                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                                        <div style={{ display: "flex", flexDirection: "row", gap: "10px", alignItems: "stretch", width: "100%" }}>
                                                                             <Badge
                                                                                 style={{
                                                                                     backgroundColor: isSuppressed ? "seagreen" : "red",
@@ -582,7 +584,8 @@ function PatientCard(props) {
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
                                                                                     color: "white",
-                                                                                    padding: "8px"
+                                                                                    padding: "8px",
+                                                                                    flex: 1
                                                                                 }}
                                                                             >
                                                                                 LATEST VIRAL LOAD RESULT:{" "}
@@ -591,14 +594,15 @@ function PatientCard(props) {
                                                                             <Badge
                                                                                 style={{
                                                                                     backgroundColor: "#0B72AA",
-                                                                                    fontSize: "12px",
+                                                                                    fontSize: "14px",
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
                                                                                     color: "white",
-                                                                                    padding: "6px"
+                                                                                    padding: "8px",
+                                                                                    flex: 1
                                                                                 }}
                                                                             >
-                                                                                Date Result Received: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                                DATE RESULT RECEIVED: {resultCheck?.dateResultReceived || "Not Available"}
                                                                             </Badge>
                                                                         </div>
                                                                     );
