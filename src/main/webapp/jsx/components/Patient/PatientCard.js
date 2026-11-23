@@ -550,7 +550,7 @@ function PatientCard(props) {
                                                                             </Badge>
                                                                             <Badge
                                                                                 style={{
-                                                                                    backgroundColor: "#0B72AA",
+                                                                                    backgroundColor: isSuppressed ? "seagreen" : "red",
                                                                                     fontSize: "14px",
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
@@ -559,7 +559,22 @@ function PatientCard(props) {
                                                                                     flex: 1
                                                                                 }}
                                                                             >
-                                                                                DATE RESULT RECEIVED: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                                {(() => {
+                                                                                    const dateTime = resultCheck?.dateResultReceived;
+                                                                                    if (!dateTime || dateTime === "Not Available") {
+                                                                                        return "DATE VL RESULT RECEIVED: Not Available";
+                                                                                    }
+                                                                                    const [datePart, timePart] = dateTime.split(" ");
+                                                                                    return (
+                                                                                        <>
+                                                                                            DATE VL RESULT RECEIVED: {datePart}
+                                                                                            <br />
+                                                                                            <span style={{ fontSize: "12px" }}>
+                                                                                                TIME: {timePart || ""}
+                                                                                            </span>
+                                                                                        </>
+                                                                                    );
+                                                                                })()}
                                                                             </Badge>
                                                                         </div>
                                                                     );
@@ -601,7 +616,7 @@ function PatientCard(props) {
                                                                             </Badge>
                                                                             <Badge
                                                                                 style={{
-                                                                                    backgroundColor: "#0B72AA",
+                                                                                    backgroundColor: isSuppressed ? "seagreen" : "red",
                                                                                     fontSize: "14px",
                                                                                     whiteSpace: "normal",
                                                                                     textAlign: "left",
@@ -610,7 +625,22 @@ function PatientCard(props) {
                                                                                     flex: 1
                                                                                 }}
                                                                             >
-                                                                                DATE RESULT RECEIVED: {resultCheck?.dateResultReceived || "Not Available"}
+                                                                                {(() => {
+                                                                                    const dateTime = resultCheck?.dateResultReceived;
+                                                                                    if (!dateTime || dateTime === "Not Available") {
+                                                                                        return "DATE VL RESULT RECEIVED: Not Available";
+                                                                                    }
+                                                                                    const [datePart, timePart] = dateTime.split(" ");
+                                                                                    return (
+                                                                                        <>
+                                                                                            DATE VL RESULT RECEIVED: {datePart}
+                                                                                            <br />
+                                                                                            <span style={{ fontSize: "12px" }}>
+                                                                                                TIME: {timePart || ""}
+                                                                                            </span>
+                                                                                        </>
+                                                                                    );
+                                                                                })()}
                                                                             </Badge>
                                                                         </div>
                                                                     );
