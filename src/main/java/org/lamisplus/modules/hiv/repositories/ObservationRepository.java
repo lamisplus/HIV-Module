@@ -700,4 +700,16 @@ public interface ObservationRepository extends JpaRepository<Observation, Long> 
                                  @Param("patientUuid") String patientUuid,
                                  @Param("finalResult") String finalResult,
                                  @Param("dateOfFinalHivTestDone") String dateOfFinalHivTestDone);
+
+    // Check if DQR module is installed
+    @Query(value = "SELECT CASE \n" +
+            "    WHEN EXISTS (\n" +
+            "        SELECT 1 FROM base_module \n" +
+            "        WHERE name = 'DQRModule' \n" +
+            "        AND base_package = 'org.lamisplus.modules.dqr'\n" +
+            "    ) THEN TRUE\n" +
+            "    ELSE FALSE\n" +
+            "END AS is_dqr_installed",
+            nativeQuery = true)
+    Boolean isDqrModuleInstalled();
 }

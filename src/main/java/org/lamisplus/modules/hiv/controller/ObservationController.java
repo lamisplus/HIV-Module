@@ -165,4 +165,8 @@ public class ObservationController {
         }
     }
 
+    @GetMapping("/dqr-module-installed")
+    public ResponseEntity<Boolean> isDqrModuleInstalled() {
+        return ResponseEntity.ok(observationService.isDqrModuleInstalled());
+    }
 }

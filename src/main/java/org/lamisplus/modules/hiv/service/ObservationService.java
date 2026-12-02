@@ -383,4 +383,8 @@ private void processAndUpdateIptFromPharmacy(ObservationDto observationDto, Pers
         }
     }
 
+    public Boolean isDqrModuleInstalled() {
+        Boolean installed = observationRepository.isDqrModuleInstalled();
+        return installed != null ? installed : false;
+    }
 }

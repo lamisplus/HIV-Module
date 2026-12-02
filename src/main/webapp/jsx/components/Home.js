@@ -6,6 +6,7 @@ const CheckedInPatients = lazy(() => import("./Patient/CheckedInPatients"));
 const ArtPatients = lazy(() => import("./Patient/ArtPatients"));
 const PEPPatients = lazy(() => import("./Patient/PEPPatients"));
 const Ovc = lazy(() => import("./Ovc/Index"));
+const AhdClientList = lazy(() => import("./Ahd"));
 import { Link } from "react-router-dom";
 import Button from "@material-ui/core/Button";
 import { FaUserPlus } from "react-icons/fa";
@@ -130,6 +131,12 @@ const Home = () => {
                       </Suspense>
                     </Tab>
                   {/* )} */}
+
+                    <Tab eventKey="ahd-clients" title="AHD Client List">
+                      <Suspense fallback={<LoadingSpinner />}>
+                        {activeTab === "ahd-clients" && <AhdClientList />}
+                      </Suspense>
+                    </Tab>
                 </Tabs>
               </div>
             </Card.Body>
