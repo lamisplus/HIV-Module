@@ -2224,24 +2224,6 @@ const CareCardFollowUpForm = (props) => {
               <Box sx={{ background: "#fff", border: "1px solid #014d88", borderRadius: "4px", padding: "16px", marginBottom: "16px" }}>
                 <FieldRow>
                   <Col size={3}>
-                    <SectionLabel required>Height (cm)</SectionLabel>
-                    <Input
-                        type="number"
-                        name="height_cm"
-                        value={vitals.height_cm}
-                        onChange={handleVitals}
-                        placeholder="cm"
-                        min="0"
-                        step="0.1"
-                    />
-                    {errors.height_cm && <span className={classes.error}>{errors.height_cm}</span>}
-                      {!errors.height_cm && heightWarning && (
-                          <Alert severity="warning" sx={{ marginTop: "6px", fontSize: "12px" }}>
-                              {heightWarning}
-                          </Alert>
-                      )}
-                  </Col>
-                  <Col size={3}>
                     <SectionLabel required>Weight (kg)</SectionLabel>
                     <Input
                         type="number"
@@ -2256,6 +2238,24 @@ const CareCardFollowUpForm = (props) => {
                       {!errors.weight_kg && weightWarning && (
                           <Alert severity="warning" sx={{ marginTop: "6px", fontSize: "12px" }}>
                               {weightWarning}
+                          </Alert>
+                      )}
+                  </Col>
+                  <Col size={3}>
+                    <SectionLabel required>Height (cm)</SectionLabel>
+                    <Input
+                        type="number"
+                        name="height_cm"
+                        value={vitals.height_cm}
+                        onChange={handleVitals}
+                        placeholder="cm"
+                        min="0"
+                        step="0.1"
+                    />
+                    {errors.height_cm && <span className={classes.error}>{errors.height_cm}</span>}
+                      {!errors.height_cm && heightWarning && (
+                          <Alert severity="warning" sx={{ marginTop: "6px", fontSize: "12px" }}>
+                              {heightWarning}
                           </Alert>
                       )}
                   </Col>

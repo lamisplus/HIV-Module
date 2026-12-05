@@ -1052,27 +1052,6 @@ const Tracking = (props) => {
                                 </div>
                                 <div className="form-group mb-3 col-md-4">
                                     <FormGroup>
-                                        <Label for="">Height/length (m/cm)</Label>
-
-                                        <Input
-                                            type="text"
-                                            name="height"
-                                            id="height"
-                                            onChange={handleInputChange}
-                                            disabled={true}
-                                            value={payload?.height}
-                                        />
-                                        {/* {errors.reasonForTracking !== "" ? (
-                      <span className={classes.error}>
-                        {errors.reasonForTracking}
-                      </span>
-                    ) : (
-                      ""
-                    )} */}
-                                    </FormGroup>
-                                </div>
-                                <div className="form-group mb-3 col-md-4">
-                                    <FormGroup>
                                         <Label for=""> Weight (kg)</Label>
 
                                         <Input
@@ -1086,6 +1065,27 @@ const Tracking = (props) => {
                                         {/* {errors.reasonForTrackingOthers !== "" ? (
                       <span className={classes.error}>
                         {errors.reasonForTrackingOthers}
+                      </span>
+                    ) : (
+                      ""
+                    )} */}
+                                    </FormGroup>
+                                </div>
+                                <div className="form-group mb-3 col-md-4">
+                                    <FormGroup>
+                                        <Label for="">Height/length (m/cm)</Label>
+
+                                        <Input
+                                            type="text"
+                                            name="height"
+                                            id="height"
+                                            onChange={handleInputChange}
+                                            disabled={true}
+                                            value={payload?.height}
+                                        />
+                                        {/* {errors.reasonForTracking !== "" ? (
+                      <span className={classes.error}>
+                        {errors.reasonForTracking}
                       </span>
                     ) : (
                       ""

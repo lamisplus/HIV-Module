@@ -258,15 +258,15 @@ const Widget = (props) => {
                 </span>
               </List.Item>
               <List.Item>
-                Height{" "}
-                <span className="float-end">
-                  <b>31.89m</b>
-                </span>
-              </List.Item>
-              <List.Item>
                 Weight{" "}
                 <span className="float-end">
                   <b>376kg</b>
+                </span>
+              </List.Item>
+              <List.Item>
+                Height{" "}
+                <span className="float-end">
+                  <b>31.89m</b>
                 </span>
               </List.Item>
             </List>

@@ -1497,26 +1497,6 @@ const ClinicVisit = (props) => {
                                         </List.Item>
                                       )}
                                     {visit.vitalSignDto &&
-                                      visit.vitalSignDto.height !== null && (
-                                        <List.Item
-                                          style={{
-                                            paddingBottom: "10px",
-                                            paddingTop: "10px",
-                                          }}
-                                        >
-                                          Height{" "}
-                                          <span className="float-end">
-                                            <b
-                                              style={{
-                                                color: "rgb(153, 46, 98)",
-                                              }}
-                                            >
-                                              {visit.vitalSignDto.height} cm
-                                            </b>
-                                          </span>
-                                        </List.Item>
-                                      )}
-                                    {visit.vitalSignDto &&
                                       visit.vitalSignDto.bodyWeight !==
                                       null && (
                                         <List.Item
@@ -1533,6 +1513,26 @@ const ClinicVisit = (props) => {
                                               }}
                                             >
                                               {visit.vitalSignDto.bodyWeight} kg
+                                            </b>
+                                          </span>
+                                        </List.Item>
+                                      )}
+                                    {visit.vitalSignDto &&
+                                      visit.vitalSignDto.height !== null && (
+                                        <List.Item
+                                          style={{
+                                            paddingBottom: "10px",
+                                            paddingTop: "10px",
+                                          }}
+                                        >
+                                          Height{" "}
+                                          <span className="float-end">
+                                            <b
+                                              style={{
+                                                color: "rgb(153, 46, 98)",
+                                              }}
+                                            >
+                                              {visit.vitalSignDto.height} cm
                                             </b>
                                           </span>
                                         </List.Item>

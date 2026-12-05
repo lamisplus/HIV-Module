@@ -132,7 +132,7 @@ const Home = () => {
                     </Tab>
                   {/* )} */}
 
-                    <Tab eventKey="ahd-clients" title="AHD Client List">
+                    <Tab eventKey="ahd-clients" title="AHD Monitoring">
                       <Suspense fallback={<LoadingSpinner />}>
                         {activeTab === "ahd-clients" && <AhdClientList />}
                       </Suspense>
