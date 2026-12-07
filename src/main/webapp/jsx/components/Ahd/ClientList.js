@@ -141,7 +141,7 @@ const ClientList = ({ preset, onPresetChange, onOpenClient }) => {
           </Input>
         </div>
         <DateRangeFilter idPrefix="ahd-c" from={filters.from} to={filters.to} onChange={(from, to) => update({ from, to })}
-                         fromLabel="Reporting period from" toLabel="Reporting period to" />
+                         fromLabel="Reporting period from" toLabel="Reporting period to" disableFuture />
         <div>
           <Button disabled={!hasFilters} onClick={() => onPresetChange(criterion ? { criterion: filters.criterion } : {})}
                   style={{ backgroundColor: ACCENT, color: "#fff" }}>

@@ -68,40 +68,90 @@ export const dateRangeError = (fromLabel, toLabel) => `"${toLabel}" can't be ear
 // Dates come from <input type="date"> as YYYY-MM-DD, so comparing the strings compares the dates
 export const isReversedRange = (from, to) => Boolean(from && to && to < from);
 
+// Local date as YYYY-MM-DD (toISOString() uses UTC and can return the wrong day near midnight)
+export const todayISO = () => moment().format("YYYY-MM-DD");
+
+export const futureDateError = (label) => `"${label}" can't be a future date.`;
+
+export const isFutureDate = (value) => Boolean(value && value > todayISO());
 /**
  * Date range boxes. A reversed range is marked in red and not passed on, so the list keeps
  * showing the last valid range. Renders two grid cells, so it drops straight into a .cbs-filters row.
  */
+// export const DateRangeFilter = ({
+//   idPrefix, from, to, onChange, fromLabel = "Event date from", toLabel = "Event date to",
+// }) => {
+//   const [draft, setDraft] = useState({ from: from || "", to: to || "" });
+//
+//   useEffect(() => {
+//     setDraft({ from: from || "", to: to || "" });
+//   }, [from, to]);
+//
+//   const reversed = isReversedRange(draft.from, draft.to);
+//
+//   const update = (key) => (e) => {
+//     const next = { ...draft, [key]: e.target.value };
+//     setDraft(next);
+//     if (!isReversedRange(next.from, next.to)) onChange(next.from, next.to);
+//   };
+//
+//   return (
+//     <>
+//       <div>
+//         <Label for={`${idPrefix}-from`}>{fromLabel}</Label>
+//         <Input id={`${idPrefix}-from`} type="date" value={draft.from} max={draft.to || undefined}
+//                invalid={reversed} onChange={update("from")} />
+//       </div>
+//       <div>
+//         <Label for={`${idPrefix}-to`}>{toLabel}</Label>
+//         <Input id={`${idPrefix}-to`} type="date" value={draft.to} min={draft.from || undefined}
+//                invalid={reversed} onChange={update("to")} />
+//         <FormFeedback>{dateRangeError(fromLabel, toLabel)}</FormFeedback>
+//       </div>
+//     </>
+//   );
+// };
+
+
 export const DateRangeFilter = ({
-  idPrefix, from, to, onChange, fromLabel = "Event date from", toLabel = "Event date to",
-}) => {
+                                  idPrefix, from, to, onChange, fromLabel = "Event date from", toLabel = "Event date to",
+                                  disableFuture = false,
+                                }) => {
   const [draft, setDraft] = useState({ from: from || "", to: to || "" });
 
   useEffect(() => {
     setDraft({ from: from || "", to: to || "" });
   }, [from, to]);
 
+  const today = disableFuture ? todayISO() : undefined;
   const reversed = isReversedRange(draft.from, draft.to);
+  const toInFuture = disableFuture && isFutureDate(draft.to);
+  const fromInFuture = disableFuture && isFutureDate(draft.from);
 
   const update = (key) => (e) => {
     const next = { ...draft, [key]: e.target.value };
     setDraft(next);
-    if (!isReversedRange(next.from, next.to)) onChange(next.from, next.to);
+    const hasFuture = disableFuture && (isFutureDate(next.from) || isFutureDate(next.to));
+    if (!isReversedRange(next.from, next.to) && !hasFuture) onChange(next.from, next.to);
   };
 
   return (
-    <>
-      <div>
-        <Label for={`${idPrefix}-from`}>{fromLabel}</Label>
-        <Input id={`${idPrefix}-from`} type="date" value={draft.from} max={draft.to || undefined}
-               invalid={reversed} onChange={update("from")} />
-      </div>
-      <div>
-        <Label for={`${idPrefix}-to`}>{toLabel}</Label>
-        <Input id={`${idPrefix}-to`} type="date" value={draft.to} min={draft.from || undefined}
-               invalid={reversed} onChange={update("to")} />
-        <FormFeedback>{dateRangeError(fromLabel, toLabel)}</FormFeedback>
-      </div>
-    </>
+      <>
+        <div>
+          <Label for={`${idPrefix}-from`}>{fromLabel}</Label>
+          <Input id={`${idPrefix}-from`} type="date" value={draft.from}
+                 max={draft.to || today}
+                 invalid={reversed || fromInFuture} onChange={update("from")} />
+          {fromInFuture && <FormFeedback>{futureDateError(fromLabel)}</FormFeedback>}
+        </div>
+        <div>
+          <Label for={`${idPrefix}-to`}>{toLabel}</Label>
+          <Input id={`${idPrefix}-to`} type="date" value={draft.to}
+                 min={draft.from || undefined} max={today}
+                 invalid={reversed || toInFuture} onChange={update("to")} />
+          {reversed && <FormFeedback>{dateRangeError(fromLabel, toLabel)}</FormFeedback>}
+          {!reversed && toInFuture && <FormFeedback>{futureDateError(toLabel)}</FormFeedback>}
+        </div>
+      </>
   );
 };
