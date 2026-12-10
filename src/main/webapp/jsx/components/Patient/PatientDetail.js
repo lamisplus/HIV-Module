@@ -120,6 +120,32 @@ const styles = (theme) => ({
   },
 });
 
+// Drugs used to detect a TPT regimen
+const TPT_DRUGS_OF_INTEREST = [
+  "Isoniazid-(INH) 100mg",
+  "Isoniazid-(INH) 300mg",
+  "Isoniazid 100mg",
+  "Isoniazid 300mg",
+  "Isoniazid(300mg)/Pyridoxine(25mg)/Cotrimoxazole(960mg)",
+  "Isoniazid and Rifapentine-(3HP)",
+  "Isoniazid and Rifampicin-(3HR)",
+];
+
+// Regimens due for outcome update after 180 days
+const TPT_180_DAY_REGIMENS = [
+  "Isoniazid-(INH) 300mg",
+  "Isoniazid-(INH) 100mg",
+  "Isoniazid 100mg",
+  "Isoniazid 300mg",
+  "Isoniazid(300mg)/Pyridoxine(25mg)/Cotrimoxazole(960mg)",
+];
+
+// Regimens due for outcome update after 90 days
+const TPT_90_DAY_REGIMENS = [
+  "Isoniazid and Rifapentine-(3HP)",
+  "Isoniazid and Rifampicin-(3HR)",
+];
+
 function PatientCard(props) {
   let history = useHistory();
   const [art, setArt] = useState(false);
@@ -170,10 +196,44 @@ function PatientCard(props) {
           ? history.location.state.viralLoadHistory
           : false;
 
-
   const [patientObj1, setPatientObj1] = useState(null);
-  const [showModal, setShowModal] = useState({ show: false, message: "" });
-  const [checkingEnrollmentStatus, setCheckingEnrollmentStatus] = useState(enrollmentFlow);
+  const [checkingEnrollmentStatus, setCheckingEnrollmentStatus] =
+      useState(enrollmentFlow);
+
+  // ── Follow-up prompts (TB and TPT) ──
+  const [tbPrompt, setTbPrompt] = useState(null); // { message }
+  const [tptPrompt, setTptPrompt] = useState(null); // { message }
+  const [tbCheckDone, setTbCheckDone] = useState(false);
+  const [dismissedPrompts, setDismissedPrompts] = useState({
+    TB: false,
+    TPT: false,
+  });
+
+  // TB has absolute precedence: if a TB prompt applies, TPT is never shown,
+  // even after the TB prompt is dismissed. TPT waits for the TB check to
+  // finish so it never flashes before being replaced.
+  let activePrompt = null;
+  if (tbPrompt) {
+    if (!dismissedPrompts.TB) {
+      activePrompt = {
+        type: "TB",
+        title: "Update TB Treatment Status",
+        message: tbPrompt.message,
+      };
+    }
+  } else if (tbCheckDone && tptPrompt && !dismissedPrompts.TPT) {
+    activePrompt = {
+      type: "TPT",
+      title: "Update TPT Completion Status",
+      message: tptPrompt.message,
+    };
+  }
+
+  const dismissPrompt = () => {
+    if (!activePrompt) return;
+    setDismissedPrompts((prev) => ({ ...prev, [activePrompt.type]: true }));
+  };
+
   useEffect(() => {
     const getCurrentPatientRecord = async (id) => {
       try {
@@ -185,7 +245,8 @@ function PatientCard(props) {
         // reading props.patientObj (not just patientObj1) sees current data.
         setPatientObj((prev) => ({
           ...prev,
-          hasTransferIn: !!response.data.transferIn || response.data.hasTransferIn === true,
+          hasTransferIn:
+              !!response.data.transferIn || response.data.hasTransferIn === true,
           hasiceform: response.data.hasiceform,
           hasenrollmentform: response.data.hasenrollmentform,
           currentStatus: response.data.currentStatus,
@@ -213,20 +274,26 @@ function PatientCard(props) {
   // This ensures hasiceform and hasenrollmentform flags are up to date
   useEffect(() => {
     const refreshPatientData = async () => {
-      if (patientObj?.id && (
-          activeContent.route === 'enrollment-and-commencement' ||
-          activeContent.route === 'recent-history'
-      )) {
+      if (
+          patientObj?.id &&
+          (activeContent.route === "enrollment-and-commencement" ||
+              activeContent.route === "recent-history")
+      ) {
         try {
-          const response = await axios.get(`${baseUrl}hiv/patient/${patientObj.id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          const response = await axios.get(
+              `${baseUrl}hiv/patient/${patientObj.id}`,
+              {
+                headers: { Authorization: `Bearer ${token}` },
+              }
+          );
           setPatientObj1(response.data);
           // Same merge here — this is the refetch that fires right when the
           // user navigates into the Enrollment & Commencement step.
           setPatientObj((prev) => ({
             ...prev,
-            hasTransferIn: !!response.data.transferIn || response.data.hasTransferIn === true,
+            hasTransferIn:
+                !!response.data.transferIn ||
+                response.data.hasTransferIn === true,
             hasiceform: response.data.hasiceform,
             hasenrollmentform: response.data.hasenrollmentform,
             currentStatus: response.data.currentStatus,
@@ -255,11 +322,50 @@ function PatientCard(props) {
     }, []);
   };
 
-  const hideModal = () => {
-    setShowModal({ show: false, message: "" });
-  };
-
+  // ── TB prompt (takes precedence over TPT) ──
   useEffect(() => {
+    setTbCheckDone(false);
+    setDismissedPrompts((prev) => ({ ...prev, TB: false }));
+
+    if (!patientObj?.personUuid) {
+      setTbPrompt(null);
+      setTbCheckDone(true);
+      return;
+    }
+
+    axios
+        .get(`${baseUrl}observation/tb-completion-date`, {
+          params: { personUuid: patientObj.personUuid },
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((response) => {
+          const { showPrompt, visitDate } = response.data;
+          setTbPrompt(
+              showPrompt
+                  ? {
+                    message: `Patient is due for TB treatment outcome documentation for the visit date ${visitDate}. Please follow up with the patient to confirm treatment outcome status and document.`,
+                  }
+                  : null
+          );
+        })
+        .catch((error) => {
+          console.error("Error fetching TB completion status", error);
+          setTbPrompt(null);
+        })
+        .finally(() => {
+          setTbCheckDone(true); // TPT may now be evaluated
+        });
+  }, [patientObj.personUuid]);
+
+  // ── TPT prompt (suppressed whenever the TB prompt applies) ──
+  useEffect(() => {
+    setDismissedPrompts((prev) => ({ ...prev, TPT: false }));
+
+    if (!patientObj?.personUuid) {
+      setTptPrompt(null);
+      return;
+    }
+
     axios
         .get(
             `${baseUrl}observation/tpt-completion-status-info?personUuid=${patientObj.personUuid}`,
@@ -268,77 +374,55 @@ function PatientCard(props) {
             }
         )
         .then((response) => {
-          const drugsOfInterest = [
-            "Isoniazid-(INH) 100mg",
-            "Isoniazid-(INH) 300mg",
-            "Isoniazid 100mg",
-            "Isoniazid 300mg",
-            "Isoniazid(300mg)/Pyridoxine(25mg)/Cotrimoxazole(960mg)",
-            "Isoniazid and Rifapentine-(3HP)",
-            "Isoniazid and Rifampicin-(3HR)",
-          ];
-
           const matchingObject = Array.isArray(response?.data)
               ? response.data.find((item) =>
                   item.pharmacyData.regimens.some((regimen) =>
-                      drugsOfInterest.includes(regimen.name)
+                      TPT_DRUGS_OF_INTEREST.includes(regimen.name)
                   )
               )
               : null;
 
-          if (matchingObject) {
-            const { observationData, pharmacyData, visitDate } = matchingObject;
-            if (observationData.tptMonitoring.outComeOfIpt !== "") {
-              setShowModal({ show: false, message: "" });
-              return;
-            }
-            const regimenNames = pharmacyData.regimens.map(
-                (regimen) => regimen.regimenName
-            );
-            const visitDateObj = new Date(visitDate);
-            const today = new Date();
-            const differenceInDays = Math.floor(
-                (today - visitDateObj) / (1000 * 3600 * 24)
-            );
+          if (!matchingObject) {
+            setTptPrompt(null);
+            return;
+          }
 
-            if (
-                differenceInDays >= 180 &&
-                regimenNames.some((name) =>
-                    [
-                      "Isoniazid-(INH) 300mg",
-                      "Isoniazid-(INH) 100mg",
-                      "Isoniazid 100mg",
-                      "Isoniazid 300mg",
-                      "Isoniazid(300mg)/Pyridoxine(25mg)/Cotrimoxazole(960mg)",
-                    ].includes(name)
-                )
-            ) {
-              setShowModal({
-                show: true,
-                message: `Patient ID: ${patientObj.hospitalNumber} was initiated on TPT 180 days ago: Please update Outcome of TPT`,
-              });
-            } else if (
-                differenceInDays >= 90 &&
-                regimenNames.some((name) =>
-                    [
-                      "Isoniazid and Rifapentine-(3HP)",
-                      "Isoniazid and Rifampicin-(3HR)",
-                    ].includes(name)
-                )
-            ) {
-              setShowModal({
-                show: true,
-                message: ` Patient ID: ${patientObj.hospitalNumber} was initiated on TPT 90 days ago: Please update Outcome of TPT`,
-              });
-            } else {
-              setShowModal({ show: false, message: "" });
-            }
+          const { observationData, pharmacyData, visitDate } = matchingObject;
+          if (observationData.tptMonitoring.outComeOfIpt !== "") {
+            setTptPrompt(null);
+            return;
+          }
+
+          const regimenNames = pharmacyData.regimens.map(
+              (regimen) => regimen.regimenName
+          );
+          const visitDateObj = new Date(visitDate);
+          const today = new Date();
+          const differenceInDays = Math.floor(
+              (today - visitDateObj) / (1000 * 3600 * 24)
+          );
+
+          if (
+              differenceInDays >= 180 &&
+              regimenNames.some((name) => TPT_180_DAY_REGIMENS.includes(name))
+          ) {
+            setTptPrompt({
+              message: `Patient ID: ${patientObj.hospitalNumber} was initiated on TPT 180 days ago: Please update Outcome of TPT`,
+            });
+          } else if (
+              differenceInDays >= 90 &&
+              regimenNames.some((name) => TPT_90_DAY_REGIMENS.includes(name))
+          ) {
+            setTptPrompt({
+              message: `Patient ID: ${patientObj.hospitalNumber} was initiated on TPT 90 days ago: Please update Outcome of TPT`,
+            });
           } else {
-            setShowModal({ show: false, message: "" });
+            setTptPrompt(null);
           }
         })
         .catch((error) => {
           console.error(error);
+          setTptPrompt(null);
         });
   }, [patientObj.personUuid]);
 
@@ -372,7 +456,10 @@ function PatientCard(props) {
               `${baseUrl}hiv/adherence-preparation/person/${patientObj.id}?pageNo=0&pageSize=1`,
               { headers: { Authorization: `Bearer ${token}` } }
           );
-          isAdherenceCompleted = adherenceResponse.data && adherenceResponse.data.content && adherenceResponse.data.content.length > 0;
+          isAdherenceCompleted =
+              adherenceResponse.data &&
+              adherenceResponse.data.content &&
+              adherenceResponse.data.content.length > 0;
         } catch (adherenceError) {
           isAdherenceCompleted = false;
         }
@@ -396,7 +483,8 @@ function PatientCard(props) {
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
-        const isICECompleted = typeof iceResponse.data === 'boolean' ? iceResponse.data : false;
+        const isICECompleted =
+            typeof iceResponse.data === "boolean" ? iceResponse.data : false;
 
         if (isICECompleted) {
           // STEP 3: ICE is done, now check if Enrollment & Commencement is also done
@@ -407,7 +495,8 @@ function PatientCard(props) {
             );
 
             // If we get a response with data, enrollment exists
-            const isEnrollmentCompleted = enrollmentResponse.data && enrollmentResponse.data.id;
+            const isEnrollmentCompleted =
+                enrollmentResponse.data && enrollmentResponse.data.id;
             if (isEnrollmentCompleted) {
               // All forms done (Adherence + ICE + Enrollment), route to recent history
               setActiveContent({
@@ -473,7 +562,7 @@ function PatientCard(props) {
         activeTab: "viralLoad",
         actionType: "create",
         obj: {},
-        pepClient: true,  // Pass pepClient flag through activeContent
+        pepClient: true, // Pass pepClient flag through activeContent
       });
     }
   }, [pepClient, viralLoadForm, patientObj?.id]);
@@ -665,7 +754,7 @@ function PatientCard(props) {
                     patientObj={patientObj}
                     setActiveContent={setActiveContent}
                     activeContent={activeContent}
-                    patientObj1 = {patientObj1}
+                    patientObj1={patientObj1}
                 />
             )}
             {activeContent.route === "enrollment-and-commencement-view" && (
@@ -673,7 +762,7 @@ function PatientCard(props) {
                     patientObj={patientObj}
                     setActiveContent={setActiveContent}
                     activeContent={activeContent}
-                    patientObj1 = {patientObj1}
+                    patientObj1={patientObj1}
                 />
             )}
             {activeContent.route === "enrollment-and-commencement-update" && (
@@ -688,7 +777,7 @@ function PatientCard(props) {
                     patientObj={patientObj}
                     setActiveContent={setActiveContent}
                     activeContent={activeContent}
-                    patientObj1 = {patientObj1}
+                    patientObj1={patientObj1}
                 />
             )}
             {activeContent.route === "health-services" && (
@@ -696,7 +785,7 @@ function PatientCard(props) {
                     patientObj={patientObj}
                     setActiveContent={setActiveContent}
                     activeContent={activeContent}
-                    patientObj1 = {patientObj1}
+                    patientObj1={patientObj1}
                 />
             )}
             {activeContent.route === "substitution-switch" && (
@@ -883,7 +972,7 @@ function PatientCard(props) {
                     patientObj={patientObj}
                     setActiveContent={setActiveContent}
                     activeContent={activeContent}
-                    patientObj ={patientObj1}
+                    patientObj={patientObj1}
                 />
             )}
             {activeContent.route === "patient-visit" && (
@@ -1023,7 +1112,9 @@ function PatientCard(props) {
         {activeContent.route === "transfer-in-acknowledgement-view" && (
             <Dialog
                 open={true}
-                onClose={() => setActiveContent({ ...activeContent, route: "recent-history" })}
+                onClose={() =>
+                    setActiveContent({ ...activeContent, route: "recent-history" })
+                }
                 maxWidth="lg"
                 fullWidth
             >
@@ -1042,39 +1133,46 @@ function PatientCard(props) {
             </Dialog>
         )}
 
-        {showModal.show && (
+        {/* Follow-up prompt: TB takes precedence over TPT */}
+        {activePrompt && (
             <Modal
-                show={showModal.show}
+                show={true}
                 className="fade"
-                size="sm"
+                size="md"
                 aria-labelledby="contained-modal-title-vcenter"
                 centered
             >
               <Modal.Header>
                 <Modal.Title id="contained-modal-title-vcenter">
-                  Update TPT Completion Status
+              <span role="img" aria-label="warning">
+                ⚠️
+              </span>{" "}
+                  {activePrompt.title}
                 </Modal.Title>
               </Modal.Header>
               <Modal.Body>
-                <h4>{showModal.message}</h4>
-                <div style={{
-                  marginTop: "15px",
-                  padding: "10px",
-                  backgroundColor: "#f0f0f0",
-                  borderRadius: "5px",
-                  textAlign: "center"
-                }}>
-                  <strong>Date:</strong> {new Date().toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
+                <h4>{activePrompt.message}</h4>
+                <div
+                    style={{
+                      marginTop: "15px",
+                      padding: "10px",
+                      backgroundColor: "#f0f0f0",
+                      borderRadius: "5px",
+                      textAlign: "center",
+                    }}
+                >
+                  <strong>Date:</strong>{" "}
+                  {new Date().toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
                   })}
                 </div>
               </Modal.Body>
               <Modal.Footer>
                 <Button
                     style={{ backgroundColor: "#014d88", color: "#fff" }}
-                    onClick={hideModal}
+                    onClick={dismissPrompt}
                 >
                   Cancel
                 </Button>

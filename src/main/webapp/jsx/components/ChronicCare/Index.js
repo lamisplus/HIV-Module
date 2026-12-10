@@ -15,12 +15,6 @@ import { FaPlus, FaAngleDown } from "react-icons/fa";
 import { token, url as baseUrl } from "../../../api";
 import { getSourceByRole } from "../../../utils/localstorage";
 import moment from "moment";
-import ChronicConditions from "./ChronicConditions";
-import Eligibilty from "./Eligibilty";
-import GenderBase from "./GenderBase";
-import NutritionalStatus from "./NutritionalStatus";
-import PositiveHealthDignity from "./PositiveHealthDignity";
-import ReproductiveIntentions from "./ReproductiveIntentions";
 import Tb from "./Tb";
 import Tpt from "./Tpt";
 import ChronicConditionsTwo from "./ChronicConditionsTwo";
@@ -341,7 +335,7 @@ const ChronicCare = (props) => {
     GetChronicCareData();
     PatientCurrentObject();
     getIsHypertensive();
-    getPatientCurrentTBStatus();
+    // getPatientCurrentTBStatus();
     if (
       props.activeContent.id &&
       props.activeContent.id !== "" &&
@@ -386,40 +380,40 @@ const ChronicCare = (props) => {
     }
   };
 
-  const getPatientCurrentTBStatus = () => {
-    const personUuid = patientObj?.uuid || patientObj?.personUuid;
-
-    if (!personUuid) {
-      setTbTreatmentCompleted(false);
-      return;
-    }
-
-    axios
-      .get(`${baseUrl}observation/tb-completion-date`, {
-        params: {
-          personUuid: personUuid,
-        },
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-      .then((response) => {
-        const { tbTreatmentStartDate, pass6Month,  visitDate, showPrompt } = response.data;
-        // Update state
-        setTbCompletionTemplate({
-          tbTreatmentStartDate,
-          pass6Month,
-          visitDate,
-          showPrompt
-        });
-        // setTbTreatmentCompleted(pass6Month);
-        setTbTreatmentCompleted(showPrompt);
-      })
-      .catch((error) => {
-        console.error("Error fetching TB completion status", error);
-        setTbTreatmentCompleted(false);
-      });
-  };
+  // const getPatientCurrentTBStatus = () => {
+  //   const personUuid = patientObj?.uuid || patientObj?.personUuid;
+  //
+  //   if (!personUuid) {
+  //     setTbTreatmentCompleted(false);
+  //     return;
+  //   }
+  //
+  //   axios
+  //     .get(`${baseUrl}observation/tb-completion-date`, {
+  //       params: {
+  //         personUuid: personUuid,
+  //       },
+  //       headers: {
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     })
+  //     .then((response) => {
+  //       const { tbTreatmentStartDate, pass6Month,  visitDate, showPrompt } = response.data;
+  //       // Update state
+  //       setTbCompletionTemplate({
+  //         tbTreatmentStartDate,
+  //         pass6Month,
+  //         visitDate,
+  //         showPrompt
+  //       });
+  //       // setTbTreatmentCompleted(pass6Month);
+  //       setTbTreatmentCompleted(showPrompt);
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error fetching TB completion status", error);
+  //       setTbTreatmentCompleted(false);
+  //     });
+  // };
 
   const GetChronicCareData = () => {
     //function to get chronic care data check if record exist using date for validation
@@ -882,215 +876,7 @@ const ChronicCare = (props) => {
                 )
               }
 
-              {/* End TPT MONITORING */}
-              {/* End Nutritional Status Assessment */}
-              {/*<div className="card">*/}
-              {/*  <div*/}
-              {/*    className="card-header"*/}
-              {/*    style={{*/}
-              {/*      backgroundColor: "#014d88",*/}
-              {/*      color: "#fff",*/}
-              {/*      fontWeight: "bolder",*/}
-              {/*      borderRadius: "0.2rem",*/}
-              {/*    }}*/}
-              {/*  >*/}
-              {/*    <h5 className="card-title" style={{ color: "#fff" }}>*/}
-              {/*      Nutritional Status Assessment*/}
-              {/*    </h5>*/}
-              {/*    {showNutrition === false ? (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickNutrition}*/}
-              {/*        >*/}
-              {/*          <FaPlus />*/}
-              {/*        </span>*/}
-              {/*      </>*/}
-              {/*    ) : (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickNutrition}*/}
-              {/*        >*/}
-              {/*          <FaAngleDown />*/}
-              {/*        </span>{" "}*/}
-              {/*      </>*/}
-              {/*    )}*/}
-              {/*  </div>*/}
-              {/*  {showNutrition && (*/}
-              {/*    <NutritionalStatus*/}
-              {/*      nutrition={nutrition}*/}
-              {/*      setNutrition={setNutrition}*/}
-              {/*      setErrors={setErrors}*/}
-              {/*      errors={errors}*/}
-              {/*      encounterDate={observation.dateOfObservation}*/}
-              {/*      patientObj={patientObj}*/}
-              {/*      action={props.activeContent.actionType}*/}
-              {/*    />*/}
-              {/*  )}*/}
-              {/*</div>*/}
-              {/* End Nutritional Status Assessment */}
-              {/*SWO-FEATURE*/}
-              {/* Gender Based Violence Screening*/}
-              {/*<div className="card">*/}
-              {/*  <div*/}
-              {/*    className="card-header"*/}
-              {/*    style={{*/}
-              {/*      backgroundColor: "#014d88",*/}
-              {/*      color: "#fff",*/}
-              {/*      fontWeight: "bolder",*/}
-              {/*      borderRadius: "0.2rem",*/}
-              {/*    }}*/}
-              {/*  >*/}
-              {/*    <h5 className="card-title" style={{ color: "#fff" }}>*/}
-              {/*      Intimate Partner Violence Form{" "}*/}
-              {/*    </h5>*/}
-              {/*    {showGenderBase === false ? (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickGenderBase}*/}
-              {/*        >*/}
-              {/*          <FaPlus />*/}
-              {/*        </span>*/}
-              {/*      </>*/}
-              {/*    ) : (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickGenderBase}*/}
-              {/*        >*/}
-              {/*          <FaAngleDown />*/}
-              {/*        </span>{" "}*/}
-              {/*      </>*/}
-              {/*    )}*/}
-              {/*  </div>*/}
-              {/*  {showGenderBase && (*/}
-              {/*    <div className="card-body">*/}
-              {/*      <div className="row">*/}
-              {/*        <GenderBase*/}
-              {/*          setGenderBase={setGenderBase}*/}
-              {/*          genderBase={genderBase}*/}
-              {/*          setErrors={setErrors}*/}
-              {/*          errors={errors}*/}
-              {/*          encounterDate={observation.dateOfObservation}*/}
-              {/*          patientObj={patientObj}*/}
-              {/*        />*/}
-              {/*      </div>*/}
-              {/*    </div>*/}
-              {/*  )}*/}
-              {/*</div>*/}
-              {/*End Gender Based Violence Screening*/}
-              {/* End Screening for Chronic Conditions */}
-              {/*<div className="card">*/}
-              {/*  <div*/}
-              {/*    className="card-header"*/}
-              {/*    style={{*/}
-              {/*      backgroundColor: "#014d88",*/}
-              {/*      color: "#fff",*/}
-              {/*      fontWeight: "bolder",*/}
-              {/*      borderRadius: "0.2rem",*/}
-              {/*    }}*/}
-              {/*  >*/}
-              {/*    <h5 className="card-title" style={{ color: "#fff" }}>*/}
-              {/*      Screening for Chronic Conditions Hypertension*/}
-              {/*    </h5>*/}
-              {/*    {showChronicCondition === false ? (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickChronicCondition}*/}
-              {/*        >*/}
-              {/*          <FaPlus />*/}
-              {/*        </span>*/}
-              {/*      </>*/}
-              {/*    ) : (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickChronicCondition}*/}
-              {/*        >*/}
-              {/*          <FaAngleDown />*/}
-              {/*        </span>{" "}*/}
-              {/*      </>*/}
-              {/*    )}*/}
-              {/*  </div>*/}
-              {/*  {showChronicCondition && (*/}
-              {/*    <div className="card-body">*/}
-              {/*      <div className="row">*/}
-              {/*        <ChronicConditions*/}
-              {/*          chronicConditions={chronicConditions}*/}
-              {/*          setChronicConditions={setChronicConditions}*/}
-              {/*          setErrors={setErrors}*/}
-              {/*          errors={errors}*/}
-              {/*          encounterDate={observation.dateOfObservation}*/}
-              {/*          patientObj={patientObj}*/}
-              {/*          isHypertensive={isHypertensive}*/}
-              {/*        />*/}
-              {/*      </div>*/}
-              {/*    </div>*/}
-              {/*  )}*/}
-              {/*</div>*/}
 
-              {/*<div className="card">*/}
-              {/*  <div*/}
-              {/*    className="card-header"*/}
-              {/*    style={{*/}
-              {/*      backgroundColor: "#014d88",*/}
-              {/*      color: "#fff",*/}
-              {/*      fontWeight: "bolder",*/}
-              {/*      borderRadius: "0.2rem",*/}
-              {/*    }}*/}
-              {/*  >*/}
-              {/*    <h5 className="card-title" style={{ color: "#fff" }}>*/}
-              {/*      Screening for Chronic Conditions Diabetics*/}
-              {/*    </h5>*/}
-              {/*    {showChronicConditionTwo === false ? (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickChronicConditionTwo}*/}
-              {/*        >*/}
-              {/*          <FaPlus />*/}
-              {/*        </span>*/}
-              {/*      </>*/}
-              {/*    ) : (*/}
-              {/*      <>*/}
-              {/*        <span*/}
-              {/*          className="float-end"*/}
-              {/*          style={{ cursor: "pointer" }}*/}
-              {/*          onClick={onClickChronicConditionTwo}*/}
-              {/*        >*/}
-              {/*          <FaAngleDown />*/}
-              {/*        </span>{" "}*/}
-              {/*      </>*/}
-              {/*    )}*/}
-              {/*  </div>*/}
-              {/*  {showChronicConditionTwo && (*/}
-              {/*    <div className="card-body">*/}
-              {/*      <div className="row">*/}
-              {/*        <ChronicConditionsTwo*/}
-              {/*          chronicConditions={chronicConditions}*/}
-              {/*          setChronicConditions={setChronicConditions}*/}
-              {/*          setErrors={setErrors}*/}
-              {/*          errors={errors}*/}
-              {/*          encounterDate={observation.dateOfObservation}*/}
-              {/*          patientObj={patientObj}*/}
-              {/*          isHypertensive={isHypertensive}*/}
-              {/*        />*/}
-              {/*      </div>*/}
-              {/*    </div>*/}
-              {/*  )}*/}
-              {/*</div>*/}
-              {/* End Screening for Chronic Conditions */}
-              {/* Positive Health Dignity and Prevention */}
               <div className="card">
                 <div
                   className="card-header"
@@ -1196,44 +982,44 @@ const ChronicCare = (props) => {
             `}
           </style>
 
-          <Modal
-            show={showModal.show}
-            className="fade"
-            dialogClassName="custom-modal-width"
-            aria-labelledby="contained-modal-title-vcenter"
-            centered
-          >
-            <Modal.Header>
-              <Modal.Title>
-                <span role="img" aria-label="warning">⚠️</span>{" "}
-                <span className={classes.modalTitle}>Update TB Treatment Status</span>
-              </Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              <h4>{showModal.message}</h4>
-              <div style={{
-                marginTop: "15px",
-                padding: "10px",
-                backgroundColor: "#f0f0f0",
-                borderRadius: "5px",
-                textAlign: "center"
-              }}>
-                <strong>Date:</strong> {new Date().toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </div>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button
-                style={{ backgroundColor: "#014d88", color: "#fff" }}
-                onClick={hideModal}
-              >
-                Cancel
-              </Button>
-            </Modal.Footer>
-          </Modal>
+          {/*<Modal*/}
+          {/*  show={showModal.show}*/}
+          {/*  className="fade"*/}
+          {/*  dialogClassName="custom-modal-width"*/}
+          {/*  aria-labelledby="contained-modal-title-vcenter"*/}
+          {/*  centered*/}
+          {/*>*/}
+          {/*  <Modal.Header>*/}
+          {/*    <Modal.Title>*/}
+          {/*      <span role="img" aria-label="warning">⚠️</span>{" "}*/}
+          {/*      <span className={classes.modalTitle}>Update TB Treatment Status</span>*/}
+          {/*    </Modal.Title>*/}
+          {/*  </Modal.Header>*/}
+          {/*  <Modal.Body>*/}
+          {/*    <h4>{showModal.message}</h4>*/}
+          {/*    <div style={{*/}
+          {/*      marginTop: "15px",*/}
+          {/*      padding: "10px",*/}
+          {/*      backgroundColor: "#f0f0f0",*/}
+          {/*      borderRadius: "5px",*/}
+          {/*      textAlign: "center"*/}
+          {/*    }}>*/}
+          {/*      <strong>Date:</strong> {new Date().toLocaleDateString('en-US', {*/}
+          {/*        year: 'numeric',*/}
+          {/*        month: 'long',*/}
+          {/*        day: 'numeric'*/}
+          {/*      })}*/}
+          {/*    </div>*/}
+          {/*  </Modal.Body>*/}
+          {/*  <Modal.Footer>*/}
+          {/*    <Button*/}
+          {/*      style={{ backgroundColor: "#014d88", color: "#fff" }}*/}
+          {/*      onClick={hideModal}*/}
+          {/*    >*/}
+          {/*      Cancel*/}
+          {/*    </Button>*/}
+          {/*  </Modal.Footer>*/}
+          {/*</Modal>*/}
         </>
       )}
     </>
